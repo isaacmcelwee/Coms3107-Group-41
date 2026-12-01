@@ -11,14 +11,32 @@ public class UI {
 
     public void doInspectionForRestaurant(Scanner scanner){
         System.out.println("Enter a restaurant name: ");
+        if (!scanner.hasNextLine()) {
+            return;
+        }
         String name = scanner.nextLine().trim();
-        Optional<Inspection> inspection = processor.getInspectionForRestaurant(name.toUpperCase());
-        System.out.println(inspection.get());
+        if (name.isBlank()) {
+            System.out.println("Restaurant name must not be empty.");
+            return;
+        }
+        Optional<Inspection> inspection = processor.getInspectionForRestaurant(name);
+        if (inspection.isPresent()) {
+            System.out.println(inspection.get());
+        } else {
+            System.out.println("No inspection found for that restaurant.");
+        }
     }
 
     public void doRestaurantInfo(Scanner scanner){
         System.out.println("Enter a restaurant name: ");
+        if (!scanner.hasNextLine()) {
+            return;
+        }
         String name = scanner.nextLine().trim();
+        if (name.isBlank()) {
+            System.out.println("Restaurant name must not be empty.");
+            return;
+        }
         Optional<RestaurantSummary> summary = Optional.empty();
         for (Rating r : processor.ratings) {
             if (RestaurantProcessor.sameText(r.restaurant, name)) {
@@ -26,14 +44,29 @@ public class UI {
                 break;
             }
         }
-        System.out.println(summary.get());
+        if (summary.isPresent()) {
+            System.out.println(summary.get());
+        } else {
+            System.out.println("No information found for that restaurant.");
+        }
     }
 
     public void doRestaurantsInNeighborhood(Scanner scanner){
         System.out.println("Enter a neighborhood name: ");
+        if (!scanner.hasNextLine()) {
+            return;
+        }
         String name = scanner.nextLine().trim();
+        if (name.isBlank()) {
+            System.out.println("Neighborhood must not be empty.");
+            return;
+        }
         List<RestaurantSummary> list = processor.getRestaurantsInNeighborhood(name);
-        list.forEach(r -> System.out.println(r));
+        if (list.isEmpty()) {
+            System.out.println("No restaurants found in that neighborhood.");
+        } else {
+            list.forEach(r -> System.out.println(r));
+        }
     }
 
     public void showMenu(){
@@ -46,7 +79,16 @@ public class UI {
         while (true){
             showMenu();
             System.out.println("Hello! Please select an option: ");
-            int option = Integer.parseInt(scanner.nextLine().trim());
+            if (!scanner.hasNextLine()) {
+                break;
+            }
+            int option;
+            try {
+                option = Integer.parseInt(scanner.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Please select a valid option.");
+                continue;
+            }
             if (option == 1){
                 doInspectionForRestaurant(scanner);
             } else if (option == 2){
@@ -55,6 +97,8 @@ public class UI {
                 doRestaurantsInNeighborhood(scanner);
             } else if (option == 0){
                 break;
+            } else {
+                System.out.println("Please select a valid option.");
             }
         }
 

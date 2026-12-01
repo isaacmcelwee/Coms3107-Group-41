@@ -38,8 +38,7 @@ public class RestaurantProcessor {
 
         Set<String> zipsInNeighborhood = new HashSet<>();
         for (ZipCode z : zipCodes) {
-            // System.out.println(z.neighborhood);
-            if (sameText(z.neighborhood, neighborhood)) {
+            if (sameText(z.neighborhood, neighborhood) && z.zip != null) {
                 zipsInNeighborhood.add(z.zip.trim());
             }
         }
@@ -66,9 +65,9 @@ public class RestaurantProcessor {
 
     /** Joins a rating with its inspection (matched by restaurant name). */
     RestaurantSummary buildSummary(Rating r) {
-        Optional<Inspection> inspection = Optional.empty();//findInspection(r.restaurant);
+        Optional<Inspection> inspection = Optional.empty();
         for (Inspection in : inspections) {
-            if (sameText(in.restaurant, r.restaurant)) {
+            if (in.restaurant != null && in.restaurant.equals(r.restaurant)) {
                 inspection = Optional.of(in);
                 break;
             }
@@ -84,7 +83,7 @@ public class RestaurantProcessor {
     }
 
     static boolean sameText(String a, String b) {
-        return a != null && b != null && a.equals(b);
+        return a != null && b != null && a.trim().equalsIgnoreCase(b.trim());
     }
 
     private static void requireNonBlank(String value, String label) {
