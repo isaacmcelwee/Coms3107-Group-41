@@ -32,6 +32,16 @@ public class RestaurantProcessor {
         return Optional.empty();
     }
 
+    public Optional<RestaurantSummary> getRestaurantInfo(String dba) {
+        requireNonBlank(dba, "Restaurant name");
+        for (Rating rating : ratings) {
+            if (sameText(rating.restaurant, dba)) {
+                return Optional.of(buildSummary(rating));
+            }
+        }
+        return Optional.empty();
+    }
+
 
     public List<RestaurantSummary> getRestaurantsInNeighborhood(String neighborhood) {
         requireNonBlank(neighborhood, "Neighborhood");

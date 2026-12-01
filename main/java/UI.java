@@ -37,13 +37,7 @@ public class UI {
             System.out.println("Restaurant name must not be empty.");
             return;
         }
-        Optional<RestaurantSummary> summary = Optional.empty();
-        for (Rating r : processor.ratings) {
-            if (RestaurantProcessor.sameText(r.restaurant, name)) {
-                summary = Optional.of(processor.buildSummary(r));
-                break;
-            }
-        }
+        Optional<RestaurantSummary> summary = processor.getRestaurantInfo(name);
         if (summary.isPresent()) {
             System.out.println(summary.get());
         } else {
