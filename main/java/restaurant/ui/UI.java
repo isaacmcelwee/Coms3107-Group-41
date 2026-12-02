@@ -1,6 +1,11 @@
+package restaurant.ui;
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
+
+import restaurant.common.Inspection;
+import restaurant.common.RestaurantSummary;
+import restaurant.processor.RestaurantProcessor;
 
 public class UI {
     private RestaurantProcessor processor;

@@ -1,4 +1,13 @@
+package restaurant.processor;
 import java.util.*;
+
+import restaurant.common.Inspection;
+import restaurant.common.Rating;
+import restaurant.common.RestaurantSummary;
+import restaurant.common.ZipCode;
+import restaurant.data.InspectionReader;
+import restaurant.data.RatingReader;
+import restaurant.data.ZipCodeReader;
 
 
 public class RestaurantProcessor {
@@ -60,6 +69,12 @@ public class RestaurantProcessor {
             }
         }
 
+
+        // PART 1.3 DONE BY NWH2112, the commented out code is the previos code 
+        results.sort((a,b) -> a.restaurant.compareToIgnoreCase(b.restaurant));
+        return results;
+
+        /*
         results.sort(new Comparator<RestaurantSummary>() {
             @Override
             public int compare(RestaurantSummary a, RestaurantSummary b) {
@@ -67,6 +82,7 @@ public class RestaurantProcessor {
             }
         });
         return results;
+        */
     }
 
     // ---------------------------------------------------------------------

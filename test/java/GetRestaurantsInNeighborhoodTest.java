@@ -5,6 +5,15 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import restaurant.common.Inspection;
+import restaurant.common.Rating;
+import restaurant.common.RestaurantSummary;
+import restaurant.common.ZipCode;
+import restaurant.data.InspectionReader;
+import restaurant.data.RatingReader;
+import restaurant.data.ZipCodeReader;
+import restaurant.processor.RestaurantProcessor;
+
 class GetRestaurantsInNeighborhoodTest {
 
     // ------------------------------------------------------------------

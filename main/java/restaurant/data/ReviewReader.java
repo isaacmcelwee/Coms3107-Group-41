@@ -1,8 +1,11 @@
+package restaurant.data;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Scanner;
+
+import restaurant.common.Review;
 
 public class ReviewReader {
 

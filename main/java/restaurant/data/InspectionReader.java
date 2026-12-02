@@ -1,8 +1,11 @@
+package restaurant.data;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+
+import restaurant.common.Inspection;
 
 public class InspectionReader {
     protected String filename;
