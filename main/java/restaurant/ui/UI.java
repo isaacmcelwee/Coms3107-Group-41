@@ -21,14 +21,14 @@ public class UI {
         }
         String name = scanner.nextLine().trim();
         if (name.isBlank()) {
-            System.out.println("Restaurant name must not be empty.");
+            System.out.println("No data found");
             return;
         }
         Optional<Inspection> inspection = processor.getInspectionForRestaurant(name);
         if (inspection.isPresent()) {
             System.out.println(inspection.get());
         } else {
-            System.out.println("No inspection found for that restaurant.");
+            System.out.println("No data found");
         }
     }
 
@@ -39,14 +39,14 @@ public class UI {
         }
         String name = scanner.nextLine().trim();
         if (name.isBlank()) {
-            System.out.println("Restaurant name must not be empty.");
+            System.out.println("No data found");
             return;
         }
         Optional<RestaurantSummary> summary = processor.getRestaurantInfo(name);
         if (summary.isPresent()) {
             System.out.println(summary.get());
         } else {
-            System.out.println("No information found for that restaurant.");
+            System.out.println("No data found");
         }
     }
 
@@ -57,12 +57,12 @@ public class UI {
         }
         String name = scanner.nextLine().trim();
         if (name.isBlank()) {
-            System.out.println("Neighborhood must not be empty.");
+            System.out.println("No data found");
             return;
         }
         List<RestaurantSummary> list = processor.getRestaurantsInNeighborhood(name);
-        if (list.isEmpty()) {
-            System.out.println("No restaurants found in that neighborhood.");
+        if (list == null || list.isEmpty()) {
+            System.out.println("No data found");
         } else {
             list.forEach(r -> System.out.println(r));
         }
@@ -73,7 +73,6 @@ public class UI {
     }
 
     public void start() {
-
         Scanner scanner = new Scanner(System.in);
         while (true){
             showMenu();
@@ -85,7 +84,7 @@ public class UI {
             try {
                 option = Integer.parseInt(scanner.nextLine().trim());
             } catch (NumberFormatException e) {
-                System.out.println("Please select a valid option.");
+                System.out.println("Invalid selection");
                 continue;
             }
             if (option == 1){
@@ -97,10 +96,8 @@ public class UI {
             } else if (option == 0){
                 break;
             } else {
-                System.out.println("Please select a valid option.");
+                System.out.println("Invalid selection");
             }
         }
-
     }
 }
-
