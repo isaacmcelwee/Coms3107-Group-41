@@ -111,6 +111,21 @@ class RatingReaderTest {
     }
 
     @Test
+    void readRatings_quotedCommas_preserveColumnValues() throws IOException {
+        String file = writeCsv(
+                HEADER,
+                "\"TAP ROOM, GRAB & GO\",10019,\"Juice, Smoothies, Fruit Salads\",4.2,2");
+
+        Rating r = new RatingReader(file).readRatings().get(0);
+
+        assertEquals("TAP ROOM, GRAB & GO", r.restaurant);
+        assertEquals("10019", r.zip);
+        assertEquals("Juice, Smoothies, Fruit Salads", r.cuisine);
+        assertEquals("4.2", r.rating);
+        assertEquals("2", r.priceLevel);
+    }
+
+    @Test
     void readRatings_ignoresExtraColumns() throws IOException {
         String file = writeCsv(
                 "ID,DBA,BORO,ZIPCODE,CUISINE DESCRIPTION,RATING,PRICE LEVEL,NOTES",

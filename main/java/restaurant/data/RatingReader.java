@@ -22,7 +22,7 @@ public class RatingReader {
         try (Scanner scanner = new Scanner(new File(filename))) {
 
             String header = scanner.nextLine();
-            String[] tok = header.split(",");
+            String[] tok = CsvLineParser.split(header);
 
             int restaurantIndex = -1;
             int zipIndex = -1;
@@ -50,7 +50,7 @@ public class RatingReader {
 
             while (scanner.hasNextLine()) {
                 String line = scanner.nextLine();
-                tok = line.split(",");
+                tok = CsvLineParser.split(line, false);
 
                 if (tok.length <= restaurantIndex || tok.length <= zipIndex || tok.length <= cuisineIndex ||
                         tok.length <= ratingIndex || tok.length <= priceLevelIndex) {
