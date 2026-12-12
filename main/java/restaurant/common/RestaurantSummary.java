@@ -22,6 +22,7 @@ public class RestaurantSummary {
         this.inspectionGrade = inspectionGrade;
         this.inspectionScore = inspectionScore;
     }
+    
 
     @Override
     public String toString() {

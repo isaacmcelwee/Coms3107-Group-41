@@ -9,6 +9,8 @@ import restaurant.data.InspectionReader;
 import restaurant.data.RatingReader;
 import restaurant.data.ZipCodeReader;
 
+import restaurant.common.NeighborhoodReport;
+
 
 public class RestaurantProcessor {
 
@@ -70,6 +72,7 @@ public class RestaurantProcessor {
         }
 
 
+
         // PART 1.3 DONE BY NWH2112, the commented out code is the previos code 
         results.sort((a,b) -> a.restaurant.compareToIgnoreCase(b.restaurant));
         return results;
@@ -84,6 +87,124 @@ public class RestaurantProcessor {
         return results;
         */
     }
+
+    // NWH2112 New Feature 2.3
+
+    public NeighborhoodReport getNeighborhoodReport(String neighborhood) {
+
+
+        List<RestaurantSummary> restaurants = getRestaurantsInNeighborhood(neighborhood);
+
+        int restaurantCount = restaurants.size();
+
+        if (restaurantCount == 0) {
+            return null;
+        }
+
+        double ratingTotal = 0;
+        double priceTotal = 0;
+        int inspectionTotal = 0;
+        int inspectionCount = 0;
+        Map<String, Integer> cuisineCounts = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+
+
+        // Gather totals for computing averages
+
+        for (RestaurantSummary r : restaurants) {
+            ratingTotal += Double.parseDouble(r.rating);
+            priceTotal += Integer.parseInt(r.priceLevel);
+
+            String score = r.inspectionScore;
+            if (score != null && !score.isBlank() && !score.equalsIgnoreCase("N/A")) {
+                inspectionTotal += Integer.parseInt(score.trim());
+                inspectionCount++;
+            }
+
+            String cuisine = r.cuisine.trim();
+            cuisineCounts.put(cuisine, cuisineCounts.getOrDefault(cuisine, 0) + 1);
+        }
+
+
+
+
+
+        //Computing Averages
+
+
+        double averageRating = ratingTotal / restaurantCount;
+
+        double averagePriceLevel = (double) priceTotal / restaurantCount;
+
+        double averageInspectionScore = 0;
+        if (inspectionCount > 0) {
+            averageInspectionScore = (double)  inspectionTotal / inspectionCount;
+        }
+
+
+        // Finding Most Commonn Cuisine
+
+        int highestCount = 0;
+
+        for (String cuisine : cuisineCounts.keySet()) {
+
+            int count = cuisineCounts.get(cuisine);
+
+            if (count > highestCount) {
+                highestCount = count;
+            }
+        }
+
+        // Handles multiple most common cuisines
+
+        List<String> mostCommonCuisines = new ArrayList<>();
+
+        for (String cuisine : cuisineCounts.keySet()) {
+
+            if (cuisineCounts.get(cuisine) == highestCount) {
+
+                mostCommonCuisines.add(cuisine);
+            }
+        }
+
+        return new NeighborhoodReport(restaurantCount, averageRating, averagePriceLevel, inspectionCount, averageInspectionScore, mostCommonCuisines);
+    }
+
+
+
+    // NEW FEATURE 2.4 DONE NWH2112
+
+    public List<RestaurantSummary> getRestaurantsByPriceLevel(String neighborhood, int maxPrice) {
+
+        if (maxPrice < 1 || maxPrice > 4) {
+            throw new IllegalArgumentException("Price level must be between 1 and 4.");
+        }
+
+        List<RestaurantSummary> restaurants = getRestaurantsInNeighborhood(neighborhood);
+
+        List<RestaurantSummary> matches = new ArrayList<>();
+
+        for (RestaurantSummary r : restaurants) {
+            int price = Integer.parseInt(r.priceLevel);
+
+            if (price <= maxPrice) {
+                matches.add(r);
+            }
+        }
+
+        matches.sort((a, b) -> {
+
+            int priceA = Integer.parseInt(a.priceLevel);
+
+            int priceB = Integer.parseInt(b.priceLevel);
+
+            return Integer.compare(priceB, priceA);
+        });
+
+        return matches;
+    }
+
+
+
 
     // ---------------------------------------------------------------------
     // Helpers

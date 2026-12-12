@@ -7,6 +7,8 @@ import restaurant.common.Inspection;
 import restaurant.common.RestaurantSummary;
 import restaurant.processor.RestaurantProcessor;
 
+import restaurant.common.NeighborhoodReport;
+
 public class UI {
     private RestaurantProcessor processor;
 
@@ -50,6 +52,7 @@ public class UI {
         }
     }
 
+
     public void doRestaurantsInNeighborhood(Scanner scanner){
         System.out.println("Enter a neighborhood name: ");
         if (!scanner.hasNextLine()) {
@@ -68,8 +71,85 @@ public class UI {
         }
     }
 
+    // New Feature 3
+    public void doNeighborhoodReport(Scanner scanner) {
+        System.out.println("Enter a neighborhood name:");
+        if (!scanner.hasNextLine()) {
+            return;
+        }
+
+        String neighborhood = scanner.nextLine().trim();
+        if (neighborhood.isEmpty()) {
+         System.out.println("No restaurants found");
+            return;
+        }
+
+        NeighborhoodReport report = processor.getNeighborhoodReport(neighborhood);
+
+        if (report == null) {
+            System.out.println("No restaurants found");
+            return;
+        }
+
+        System.out.println("Number of restaurants: " + report.restaurantCount);
+        System.out.printf("Average review rating: %.2f%n", report.averageRating);
+
+        if (report.inspectionCount == 0) {
+            System.out.println("Average inspection score: N/A");
+        } else {
+            System.out.printf("Average inspection score: %.2f%n", report.averageInspectionScore);
+        }
+
+        System.out.printf("Average price level: %.2f%n", report.averagePriceLevel);
+        System.out.println("Most common cuisine(s): " + String.join(", ", report.mostCommonCuisines));
+    }
+
+    // New Feature 4
+    public void doRestaurantsByPriceLevel(Scanner scanner) {
+        System.out.println("Enter a neighborhood name:");
+        if (!scanner.hasNextLine()) {
+            return;
+        }
+
+        String neighborhood = scanner.nextLine().trim();
+        if (neighborhood.isEmpty()) {
+            System.out.println("No restaurants found");
+            return;
+        }
+
+        int maxPrice;
+
+        while (true) {
+            System.out.println("Enter a price level (1-4):");
+            if (!scanner.hasNextLine()) {
+                return;
+            }
+
+        try {
+            maxPrice = Integer.parseInt(scanner.nextLine().trim());
+
+            if (maxPrice >= 1 && maxPrice <= 4) {
+                break;
+            }
+        } catch (NumberFormatException e) {
+        }
+
+            System.out.println("Invalid selection");
+        }
+
+        List<RestaurantSummary> matches = processor.getRestaurantsByPriceLevel(neighborhood, maxPrice);
+
+        if (matches.isEmpty()) {
+            System.out.println("No restaurants found");
+        } else {
+            for (RestaurantSummary restaurant : matches) {
+                System.out.println(restaurant);
+            }
+        }
+    }
+
     public void showMenu(){
-        System.out.println("1: Show inspection for restaurant\n2: Show restaurant info\n3: Get restaurants in neighborhood\n0: Exit");
+        System.out.println("1: Show inspection for restaurant\n2: Show restaurant info\n3: Get restaurants in neighborhood\n 6: Show neighborhood report\n 7: Get restaurants by price level\n 0: Exit");
     }
 
     public void start() {
@@ -87,12 +167,17 @@ public class UI {
                 System.out.println("Invalid selection");
                 continue;
             }
+            // Added option for new feature 3 and 4
             if (option == 1){
                 doInspectionForRestaurant(scanner);
             } else if (option == 2){
                 doRestaurantInfo(scanner);
             } else if (option == 3){
                 doRestaurantsInNeighborhood(scanner);
+            } else if (option == 6){
+                doNeighborhoodReport(scanner);
+            } else if (option == 7){
+                doRestaurantsByPriceLevel(scanner);
             } else if (option == 0){
                 break;
             } else {
