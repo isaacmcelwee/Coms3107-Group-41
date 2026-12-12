@@ -1,5 +1,6 @@
 package restaurant.ui;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Scanner;
 
@@ -148,8 +149,63 @@ public class UI {
         }
     }
 
+    public void doRestaurantsByNeighborhoodAndCuisine(Scanner scanner) {
+        System.out.println("Enter a neighborhood name:");
+        if (!scanner.hasNextLine()) {
+            return;
+        }
+        String neighborhood = scanner.nextLine().trim();
+
+        System.out.println("Enter a cuisine type:");
+        if (!scanner.hasNextLine()) {
+            return;
+        }
+        String cuisine = scanner.nextLine().trim();
+
+        if (neighborhood.isEmpty() || cuisine.isEmpty()) {
+            System.out.println("No restaurants found");
+            return;
+        }
+
+        List<RestaurantSummary> matches = processor.getRestaurantsByNeighborhoodAndCuisine(neighborhood, cuisine);
+
+        if (matches.isEmpty()) {
+            System.out.println("No restaurants found");
+        } else {
+            for (RestaurantSummary restaurant : matches) {
+                System.out.println(restaurant);
+            }
+        }
+    }
+
+    public void doBestRestaurantsByCuisine(Scanner scanner) {
+        System.out.println("Enter a neighborhood name:");
+        if (!scanner.hasNextLine()) {
+            return;
+        }
+
+        String neighborhood = scanner.nextLine().trim();
+        if (neighborhood.isEmpty()) {
+            System.out.println("No restaurants found");
+            return;
+        }
+
+        Map<String, List<RestaurantSummary>> best = processor.getBestRestaurantsByCuisine(neighborhood);
+
+        if (best.isEmpty()) {
+            System.out.println("No restaurants found");
+            return;
+        }
+
+        for (List<RestaurantSummary> top : best.values()) {
+            for (RestaurantSummary restaurant : top) {
+                System.out.println(restaurant);
+            }
+        }
+    }
+
     public void showMenu(){
-        System.out.println("1: Show inspection for restaurant\n2: Show restaurant info\n3: Get restaurants in neighborhood\n 6: Show neighborhood report\n 7: Get restaurants by price level\n 0: Exit");
+        System.out.println("1: Show inspection for restaurant\n2: Show restaurant info\n3: Get restaurants in neighborhood\n4: Search restaurants by neighborhood and cuisine\n5: Best restaurants by cuisine in neighborhood\n 6: Show neighborhood report\n 7: Get restaurants by price level\n 0: Exit");
     }
 
     public void start() {
@@ -174,6 +230,10 @@ public class UI {
                 doRestaurantInfo(scanner);
             } else if (option == 3){
                 doRestaurantsInNeighborhood(scanner);
+            } else if (option == 4){
+                doRestaurantsByNeighborhoodAndCuisine(scanner);
+            } else if (option == 5){
+                doBestRestaurantsByCuisine(scanner);
             } else if (option == 6){
                 doNeighborhoodReport(scanner);
             } else if (option == 7){

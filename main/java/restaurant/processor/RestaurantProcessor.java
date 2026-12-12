@@ -203,6 +203,39 @@ public class RestaurantProcessor {
         return matches;
     }
 
+    public List<RestaurantSummary> getRestaurantsByNeighborhoodAndCuisine(String neighborhood, String cuisine) {
+        requireNonBlank(cuisine, "Cuisine");
+
+        List<RestaurantSummary> matches = new ArrayList<>();
+
+        // getRestaurantsInNeighborhood already returns results sorted by name.
+        for (RestaurantSummary r : getRestaurantsInNeighborhood(neighborhood)) {
+            if (sameText(r.cuisine, cuisine)) {
+                matches.add(r);
+            }
+        }
+        return matches;
+    }
+
+    // Maps each cuisine to every restaurant tied for its highest review rating.
+    public Map<String, List<RestaurantSummary>> getBestRestaurantsByCuisine(String neighborhood) {
+        Map<String, List<RestaurantSummary>> best = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+
+        for (RestaurantSummary r : getRestaurantsInNeighborhood(neighborhood)) {
+            List<RestaurantSummary> top = best.computeIfAbsent(r.cuisine, c -> new ArrayList<>());
+            double rating = parseRating(r);
+            int comparison = top.isEmpty() ? 1 : Double.compare(rating, parseRating(top.get(0)));
+
+            if (comparison > 0) {
+                top.clear();
+                top.add(r);
+            } else if (comparison == 0) {
+                top.add(r);
+            }
+        }
+        return best;
+    }
+
 
 
 
@@ -227,6 +260,14 @@ public class RestaurantProcessor {
 
         return new RestaurantSummary(
                 r.restaurant, street, r.zip, r.cuisine, r.rating, r.priceLevel, grade, score);
+    }
+
+    static double parseRating(RestaurantSummary r) {
+        try {
+            return Double.parseDouble(r.rating);
+        } catch (NumberFormatException e) {
+            throw new IllegalStateException("Review rating for " + r.restaurant + " is not a number: " + r.rating, e);
+        }
     }
 
     static boolean sameText(String a, String b) {
