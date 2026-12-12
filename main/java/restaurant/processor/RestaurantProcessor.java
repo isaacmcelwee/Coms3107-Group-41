@@ -236,6 +236,26 @@ public class RestaurantProcessor {
         return best;
     }
 
+    /** Every neighborhood in nyc-zip-codes.csv, sorted, so the GUI can offer them as choices. */
+    public List<String> getNeighborhoods() {
+        Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (ZipCode z : zipCodes) {
+            names.add(z.neighborhood.trim());
+        }
+        names.remove("");
+        return new ArrayList<>(names);
+    }
+
+    /** Every cuisine in ratings.csv, sorted, so the GUI can offer them as choices. */
+    public List<String> getCuisines() {
+        Set<String> cuisines = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (Rating r : ratings) {
+            cuisines.add(r.cuisine.trim());
+        }
+        cuisines.remove("");
+        return new ArrayList<>(cuisines);
+    }
+
 
 
 

@@ -1,0 +1,17 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Restaurant Explorer (GUI)",
+            "request": "launch",
+            "mainClass": "restaurant.ui.AppGUI"
+        },
+        {
+            "type": "java",
+            "name": "Restaurant Explorer (console)",
+            "request": "launch",
+            "mainClass": "restaurant.Main"
+        }
+    ]
+}
