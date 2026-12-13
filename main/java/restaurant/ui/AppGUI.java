@@ -160,9 +160,9 @@ public class AppGUI {
         side.setBackground(SIDEBAR);
         side.setBorder(BorderFactory.createEmptyBorder(20, 14, 20, 14));
         side.setPreferredSize(new Dimension(230, 0));
-        section(side, "Restaurants", "Inspection", "Restaurant details");
+        section(side, "Restaurants", "Inspection", "Restaurant details", "Browse by cuisine");
         section(side, "Neighborhoods", "Neighborhood directory", "Neighborhood report", "Price levels",
-                "Top rated by cuisine", "Search by cuisine");
+                "Top rated by cuisine", "Search by cuisine", "Top N by grade & rating");
         select(navItems.get(0));
         return side;
     }
@@ -318,6 +318,53 @@ public class AppGUI {
                 toolbar(new String[] {"Neighborhood", "Cuisine"}, new JComponent[] {cuisineHood, cuisine},
                         cuisineSearch),
                 cuisineResults);
+
+        // Feature 5: Top N by grade and rating
+        JComboBox<String> topNHood = combo(processor.getNeighborhoods());
+        JTextField topNRating = hintField("0.0 – 5.0");
+        JComboBox<String> topNGrade = combo(List.of("A", "B", "C"));
+        JTextField topNCount = hintField("e.g. 10");
+        Results topNResults = new Results("Choose a neighborhood and criteria, then press Search.");
+        FlatButton topNSearch = searchButton();
+        topNSearch.addActionListener(e -> guard(() -> {
+            String hood = (String) topNHood.getSelectedItem();
+            double minRating;
+            try {
+                minRating = Double.parseDouble(text(topNRating));
+            } catch (NumberFormatException ex) {
+                throw new IllegalArgumentException("Rating must be a number between 0.0 and 5.0.");
+            }
+            String minGrade = (String) topNGrade.getSelectedItem();
+            int n;
+            try {
+                n = Integer.parseInt(text(topNCount));
+            } catch (NumberFormatException ex) {
+                throw new IllegalArgumentException("N must be a positive integer.");
+            }
+            showRestaurants(topNResults,
+                    processor.getTopNRestaurants(hood, minRating, minGrade, n),
+                    "in " + hood + " (grade ≥ " + minGrade + ", rating ≥ " + minRating + ")");
+        }));
+        addPage("Top N by grade & rating",
+                "Up to N restaurants in a neighborhood meeting a minimum grade and review rating.",
+                toolbar(new String[] {"Neighborhood", "Min rating", "Min grade", "Top N"},
+                        new JComponent[] {topNHood, topNRating, topNGrade, topNCount}, topNSearch),
+                topNResults);
+
+        // Feature 6: Browse by cuisine across all neighborhoods
+        JComboBox<String> allCuisine = combo(processor.getCuisines());
+        Results allCuisineResults = new Results("Choose a cuisine and press Search.");
+        FlatButton allCuisineSearch = searchButton();
+        allCuisineSearch.addActionListener(e -> guard(() -> {
+            String type = (String) allCuisine.getSelectedItem();
+            Map<String, List<RestaurantSummary>> byCuisine = processor.getRestaurantsByCuisine(type);
+            List<RestaurantSummary> flat = byCuisine.values().stream().flatMap(List::stream).toList();
+            showRestaurants(allCuisineResults, flat, "serving " + type);
+        }));
+        addPage("Browse by cuisine",
+                "Every restaurant of a given cuisine type, sorted by neighborhood.",
+                toolbar(new String[] {"Cuisine"}, new JComponent[] {allCuisine}, allCuisineSearch),
+                allCuisineResults);
     }
 
     private void addPage(String title, String subtitle, JComponent toolbar, JComponent results) {

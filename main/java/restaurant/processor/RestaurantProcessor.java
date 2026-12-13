@@ -256,6 +256,64 @@ public class RestaurantProcessor {
         return new ArrayList<>(cuisines);
     }
 
+    // Feature 5: Top N restaurants in a neighborhood meeting minimum rating and grade thresholds.
+    public List<RestaurantSummary> getTopNRestaurants(String neighborhood, double minRating,
+                                                      String minGrade, int n) {
+        if (minRating < 0.0 || minRating > 5.0) {
+            throw new IllegalArgumentException("Review rating must be between 0 and 5.0.");
+        }
+        if (minGrade == null) {
+            throw new IllegalArgumentException("Inspection grade must be A, B, or C.");
+        }
+        String grade = minGrade.trim().toUpperCase();
+        if (!grade.equals("A") && !grade.equals("B") && !grade.equals("C")) {
+            throw new IllegalArgumentException("Inspection grade must be A, B, or C.");
+        }
+        if (n <= 0) {
+            throw new IllegalArgumentException("Number of restaurants must be a positive integer.");
+        }
+
+        List<RestaurantSummary> matches = new ArrayList<>();
+        for (RestaurantSummary r : getRestaurantsInNeighborhood(neighborhood)) {
+            double rating;
+            try {
+                rating = Double.parseDouble(r.rating);
+            } catch (NumberFormatException e) {
+                continue;
+            }
+            if (rating < minRating) continue;
+            String rGrade = r.inspectionGrade.trim().toUpperCase();
+            if (rGrade.equals("Z") || rGrade.equals("N/A")) continue;
+            if (gradeValue(rGrade) >= gradeValue(grade)) {
+                matches.add(r);
+                if (matches.size() == n) break;
+            }
+        }
+        return matches;
+    }
+
+    private static int gradeValue(String grade) {
+        return switch (grade) {
+            case "A" -> 3;
+            case "B" -> 2;
+            case "C" -> 1;
+            default -> 0;
+        };
+    }
+
+    // Feature 6: All restaurants of a given cuisine, grouped by neighborhood.
+    public Map<String, List<RestaurantSummary>> getRestaurantsByCuisine(String cuisine) {
+        requireNonBlank(cuisine, "Cuisine");
+        Map<String, List<RestaurantSummary>> result = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (String neighborhood : getNeighborhoods()) {
+            List<RestaurantSummary> matching = getRestaurantsByNeighborhoodAndCuisine(neighborhood, cuisine);
+            if (!matching.isEmpty()) {
+                result.put(neighborhood, matching);
+            }
+        }
+        return result;
+    }
+
 
 
 
