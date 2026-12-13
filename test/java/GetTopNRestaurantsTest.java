@@ -162,6 +162,12 @@ class GetTopNRestaurantsTest {
     }
 
     @Test
+    void rejectsNaNRating() {
+        assertThrows(IllegalArgumentException.class,
+                () -> processor.getTopNRestaurants("Harlem", Double.NaN, "A", 10));
+    }
+
+    @Test
     void rejectsNullGrade() {
         assertThrows(IllegalArgumentException.class,
                 () -> processor.getTopNRestaurants("Harlem", 3.0, null, 10));

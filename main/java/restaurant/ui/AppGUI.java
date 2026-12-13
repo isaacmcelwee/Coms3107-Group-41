@@ -410,6 +410,7 @@ public class AppGUI {
             group.add(caption(labels[i]), BorderLayout.NORTH);
             group.add(fields[i], BorderLayout.CENTER);
             c.gridx = i;
+            c.fill = GridBagConstraints.BOTH;
             bar.add(group, c);
             if (fields[i] instanceof JTextField input) {
                 input.addActionListener(e -> search.doClick());

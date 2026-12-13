@@ -259,7 +259,8 @@ public class RestaurantProcessor {
     // Feature 5: Top N restaurants in a neighborhood meeting minimum rating and grade thresholds.
     public List<RestaurantSummary> getTopNRestaurants(String neighborhood, double minRating,
                                                       String minGrade, int n) {
-        if (minRating < 0.0 || minRating > 5.0) {
+        // Written so that NaN fails the check too, since NaN compares false against every number.
+        if (!(minRating >= 0.0 && minRating <= 5.0)) {
             throw new IllegalArgumentException("Review rating must be between 0 and 5.0.");
         }
         if (minGrade == null) {
