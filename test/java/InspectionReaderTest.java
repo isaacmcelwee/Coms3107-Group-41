@@ -29,6 +29,14 @@ class InspectionReaderTest {
         return file.toString();
     }
 
+    @Test
+    void readInspections_skipsIncompleteFinalRow() throws IOException {
+        String file = writeCsv(HEADER,
+                "JOE'S PIZZA,MANHATTAN,BROADWAY,10027,Food not protected,Y,9,A,2025-01-01",
+                "MISSING,MANHATTAN,BROADWAY,10027,Food not protected,Y,9,A");
+        assertEquals(1, new InspectionReader(file).readInspections().size());
+    }
+
     // ------------------------------------------------------------------
     // Happy path
     // ------------------------------------------------------------------
